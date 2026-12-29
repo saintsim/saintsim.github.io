@@ -31,4 +31,6 @@ npm run scrape:brt
 npm test
 ```
 
+On the dates listed in `src/bus-holidays.ts` (New Year, for example) the page uses the weekend/holiday (土休日) timetable instead of the weekday one. Add a line there, then run `npx tsc`, when Tokyo BRT announces new dates.
+
 If the site changes layout, the scrape fails instead of writing a bad timetable. Save fresh copies of the two stop pages into `scripts/fixtures/` and adjust the scraper until `npm test` passes.

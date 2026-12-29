@@ -1,5 +1,6 @@
 import { isTodayAWeekday } from './date';
-import { brtKachidokiToToranomonBusTimes, brtToranomonToKachidokiBusTimes } from './bus-schedule';
+import { isHolidayTimetable } from './bus-holidays';
+import { brtKachidokiToToranomonBusTimes, brtKachidokiToToranomonHolidayBusTimes, brtToranomonToKachidokiBusTimes, brtToranomonToKachidokiHolidayBusTimes } from './bus-schedule';
 function findNextBus(hour, minute, schedule) {
     const currentTime = new Date();
     // Convert schedule into sorted array of all times
@@ -41,19 +42,22 @@ function setElementBlock(id, data) {
     }
 }
 export function getNextTwoBusTimes() {
-    // check are we a week day
-    if (isTodayAWeekday()) {
-        let now = new Date();
+    let now = new Date();
+    const isHoliday = isHolidayTimetable(now);
+    // check are we a week day, or in a holiday period (which shows buses every day, weekends included)
+    if (isHoliday || isTodayAWeekday()) {
+        const toToranomon = isHoliday ? brtKachidokiToToranomonHolidayBusTimes : brtKachidokiToToranomonBusTimes;
+        const toKachidoki = isHoliday ? brtToranomonToKachidokiHolidayBusTimes : brtToranomonToKachidokiBusTimes;
         const currentHour = now.getHours();
         const currentMinute = now.getMinutes();
         let nextBus;
         let nextNextBus;
         if (currentHour < 14) {
             // assumes I'm taking the bus from home
-            nextBus = findNextBus(currentHour, currentMinute, brtKachidokiToToranomonBusTimes);
+            nextBus = findNextBus(currentHour, currentMinute, toToranomon);
             if (nextBus.nextBus.includes(":")) {
                 const busTime = nextBus.nextBus.split(":");
-                nextNextBus = findNextBus(Number(busTime[0]), Number(busTime[1]), brtKachidokiToToranomonBusTimes);
+                nextNextBus = findNextBus(Number(busTime[0]), Number(busTime[1]), toToranomon);
             }
             else {
                 nextNextBus = nextBus;
@@ -62,10 +66,10 @@ export function getNextTwoBusTimes() {
         }
         else {
             // assumes I'm taking bus back from work
-            nextBus = findNextBus(currentHour, currentMinute, brtToranomonToKachidokiBusTimes);
+            nextBus = findNextBus(currentHour, currentMinute, toKachidoki);
             if (nextBus.nextBus.includes(":")) {
                 const busTime = nextBus.nextBus.split(":");
-                nextNextBus = findNextBus(Number(busTime[0]), Number(busTime[1]), brtToranomonToKachidokiBusTimes);
+                nextNextBus = findNextBus(Number(busTime[0]), Number(busTime[1]), toKachidoki);
             }
             else {
                 nextNextBus = nextBus;
