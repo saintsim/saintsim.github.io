@@ -894,6 +894,7 @@ function setElementBlock(id, data) {
 function getNextTwoBusTimes() {
 	let now = /* @__PURE__ */ new Date();
 	const isHoliday = isHolidayTimetable(now);
+	document.getElementById("holidayTimetableNotice")?.toggleAttribute("hidden", !isHoliday);
 	if (isHoliday || isTodayAWeekday()) {
 		const toToranomon = isHoliday ? brtKachidokiToToranomonHolidayBusTimes : brtKachidokiToToranomonBusTimes;
 		const toKachidoki = isHoliday ? brtToranomonToKachidokiHolidayBusTimes : brtToranomonToKachidokiBusTimes;
