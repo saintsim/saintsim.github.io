@@ -505,6 +505,20 @@ getCityFromUrlParams();
 getWeatherData();
 setInterval(checkIfWeatherNeedsAnUpdate, 5e3);
 //#endregion
+//#region built/bus-holidays.js
+var holidayTimetablePeriods = [{
+	from: "2026-12-29",
+	to: "2027-01-03"
+}];
+function isHolidayTimetable(date) {
+	const day = [
+		date.getFullYear(),
+		String(date.getMonth() + 1).padStart(2, "0"),
+		String(date.getDate()).padStart(2, "0")
+	].join("-");
+	return holidayTimetablePeriods.some(({ from, to }) => day >= from && day <= to);
+}
+//#endregion
 //#region built/bus-schedule.js
 var brtKachidokiToToranomonBusTimes = {
 	6: [31, 46],
@@ -686,6 +700,164 @@ var brtToranomonToKachidokiBusTimes = {
 	],
 	22: [10, 32]
 };
+var brtKachidokiToToranomonHolidayBusTimes = {
+	6: [32, 52],
+	7: [
+		12,
+		32,
+		52
+	],
+	8: [
+		12,
+		32,
+		54
+	],
+	9: [
+		12,
+		32,
+		52
+	],
+	10: [
+		12,
+		32,
+		52
+	],
+	11: [
+		12,
+		32,
+		52
+	],
+	12: [
+		12,
+		32,
+		52
+	],
+	13: [
+		12,
+		32,
+		57
+	],
+	14: [
+		12,
+		32,
+		52
+	],
+	15: [
+		12,
+		32,
+		52
+	],
+	16: [
+		12,
+		37,
+		52
+	],
+	17: [
+		12,
+		32,
+		52
+	],
+	18: [
+		12,
+		27,
+		52
+	],
+	19: [
+		12,
+		34,
+		54
+	],
+	20: [
+		14,
+		34,
+		54
+	],
+	21: [
+		14,
+		34,
+		54
+	],
+	22: [14]
+};
+var brtToranomonToKachidokiHolidayBusTimes = {
+	6: [51],
+	7: [
+		11,
+		31,
+		51
+	],
+	8: [
+		9,
+		32,
+		51
+	],
+	9: [
+		11,
+		31,
+		51
+	],
+	10: [
+		11,
+		31,
+		51
+	],
+	11: [
+		11,
+		31,
+		51
+	],
+	12: [
+		11,
+		31,
+		51
+	],
+	13: [
+		11,
+		31,
+		51
+	],
+	14: [
+		16,
+		31,
+		51
+	],
+	15: [
+		11,
+		31,
+		51
+	],
+	16: [
+		11,
+		31,
+		56
+	],
+	17: [
+		11,
+		31,
+		51
+	],
+	18: [
+		11,
+		31,
+		46
+	],
+	19: [
+		11,
+		31,
+		51
+	],
+	20: [
+		11,
+		31,
+		51
+	],
+	21: [
+		11,
+		31,
+		51
+	],
+	22: [11, 33]
+};
 //#endregion
 //#region built/bus.js
 function findNextBus(hour, minute, schedule) {
@@ -720,24 +892,27 @@ function setElementBlock(id, data) {
 	if (currentElement) currentElement.textContent = data;
 }
 function getNextTwoBusTimes() {
-	if (isTodayAWeekday()) {
-		let now = /* @__PURE__ */ new Date();
+	let now = /* @__PURE__ */ new Date();
+	const isHoliday = isHolidayTimetable(now);
+	if (isHoliday || isTodayAWeekday()) {
+		const toToranomon = isHoliday ? brtKachidokiToToranomonHolidayBusTimes : brtKachidokiToToranomonBusTimes;
+		const toKachidoki = isHoliday ? brtToranomonToKachidokiHolidayBusTimes : brtToranomonToKachidokiBusTimes;
 		const currentHour = now.getHours();
 		const currentMinute = now.getMinutes();
 		let nextBus;
 		let nextNextBus;
 		if (currentHour < 14) {
-			nextBus = findNextBus(currentHour, currentMinute, brtKachidokiToToranomonBusTimes);
+			nextBus = findNextBus(currentHour, currentMinute, toToranomon);
 			if (nextBus.nextBus.includes(":")) {
 				const busTime = nextBus.nextBus.split(":");
-				nextNextBus = findNextBus(Number(busTime[0]), Number(busTime[1]), brtKachidokiToToranomonBusTimes);
+				nextNextBus = findNextBus(Number(busTime[0]), Number(busTime[1]), toToranomon);
 			} else nextNextBus = nextBus;
 			setElementBlock("nextBusRoute", "Next bus to Toranomon:");
 		} else {
-			nextBus = findNextBus(currentHour, currentMinute, brtToranomonToKachidokiBusTimes);
+			nextBus = findNextBus(currentHour, currentMinute, toKachidoki);
 			if (nextBus.nextBus.includes(":")) {
 				const busTime = nextBus.nextBus.split(":");
-				nextNextBus = findNextBus(Number(busTime[0]), Number(busTime[1]), brtToranomonToKachidokiBusTimes);
+				nextNextBus = findNextBus(Number(busTime[0]), Number(busTime[1]), toKachidoki);
 			} else nextNextBus = nextBus;
 			setElementBlock("nextBusRoute", "Next bus to Kachidoki:");
 		}
