@@ -44,6 +44,7 @@ function setElementBlock(id, data) {
 export function getNextTwoBusTimes() {
     let now = new Date();
     const isHoliday = isHolidayTimetable(now);
+    document.getElementById("holidayTimetableNotice")?.toggleAttribute("hidden", !isHoliday);
     // check are we a week day, or in a holiday period (which shows buses every day, weekends included)
     if (isHoliday || isTodayAWeekday()) {
         const toToranomon = isHoliday ? brtKachidokiToToranomonHolidayBusTimes : brtKachidokiToToranomonBusTimes;
