@@ -201,6 +201,17 @@ hr.weather-divide {
     margin-right: 0;
 }
 
+.holidayNotice {
+    width: fit-content;
+    margin: 0 auto;
+    padding: 5px 14px;
+    border-radius: 20px;
+    background-color: #FFC857;
+    color: #293C53;
+    font-weight: 500;
+    font-size: 16px;
+}
+
 #blocks {
     clear: left;
     float: left;
